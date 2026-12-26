@@ -63,6 +63,17 @@ public sealed class TryItSite : IAsyncLifetime
                 options.EnableTryIt();
             });
 
+        // The same document with ReDoc's page actions hidden, which is where the buttons go.
+        app.MapReDocDocuments(
+            [new ReDocDocument("widgets", "Widget Catalog")],
+            options =>
+            {
+                options.RoutePrefix = "no-actions";
+                options.ServeSpecs = true;
+                options.AdditionalConfigJson = """{"navigation": {"actions": {"hide": true}}}""";
+                options.EnableTryIt();
+            });
+
         await app.StartAsync();
         Address = app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses.First();

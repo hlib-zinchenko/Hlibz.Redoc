@@ -217,7 +217,7 @@ static files served alongside documents you do register.
 
 ReDoc 2's page pulls Montserrat and Roboto from `fonts.googleapis.com` at runtime.
 `UseSystemFonts()` renders the docs in the viewer's own OS fonts and removes that `<link>` from the
-page, so it makes no third-party request at all:
+page:
 
 ```csharp
 options.UseDarkTheme(theme => theme.UseSystemFonts());
@@ -226,6 +226,9 @@ options.UseDarkTheme(theme => theme.UseSystemFonts());
 That's one `style-src`/`font-src` entry you no longer need in a strict CSP, docs that render the
 same on an air-gapped network, and no viewer IP addresses reaching Google — which LG München I
 ruled a GDPR violation in 2022 (3 O 17493/20) when it happens without consent.
+
+One third-party request is left: ReDoc loads its "API docs by Redocly" badge from `cdn.redoc.ly`. A
+CSP whose `img-src` leaves that host out blocks it, and the badge removes itself.
 
 Name your own stacks instead, or mix and match:
 

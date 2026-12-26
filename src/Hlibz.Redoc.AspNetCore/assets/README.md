@@ -19,14 +19,14 @@ one version next to a gzip copy of another would show up only as "it works in on
 
 | | |
 |---|---|
-| ReDoc | **3.2.0** |
-| npm tarball | `https://registry.npmjs.org/redoc/-/redoc-3.2.0.tgz` |
-| tarball integrity | `sha512-RWN9p/BdulGe+Khbo4HrfOC7cZWtLjwBCgeO0O2TNeN7/NljlQ/mPfc0mbANLybHELR8yL9FVlUCbBOs+0CJQg==` |
+| ReDoc | **3.4.2** |
+| npm tarball | `https://registry.npmjs.org/redoc/-/redoc-3.4.2.tgz` |
+| tarball integrity | `sha512-ciRhK/aJcEIEZNnKntyDSrYMKpFX6bRPIOBuBkUu2lR0CfUKRJmRPTps3tVNP0sYkwvIdS+i6sVHHLfVGzOgnA==` |
 | file in tarball | `package/bundles/redoc.standalone.js` |
-| that file, sha256 | `c82174cbccc3a141f8d8fc7722dbb9e73cc70716b46ba3c897bc4bce06ece1b6` |
-| uncompressed | 2,389,808 bytes |
-| as stored, gzip | 675,445 bytes |
-| as stored, brotli | 540,121 bytes |
+| that file, sha256 | `a60dc97315cf40eec8edbcd52a2798c157761ca26cbaa253f22bac8d9c9c2b5a` |
+| uncompressed | 2,531,118 bytes |
+| as stored, gzip | 714,690 bytes |
+| as stored, brotli | 574,755 bytes |
 
 `redoc-LICENSE.txt` is ReDoc's own MIT licence, taken from the same tarball and packed alongside
 the bundle. `ReDocBundle.Version` must match the version above — a test asserts it.

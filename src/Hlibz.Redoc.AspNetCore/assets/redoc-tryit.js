@@ -4,8 +4,8 @@
 // each operation's page-actions, and opens a <dialog> of its own. The DOM contract it relies on
 // is ReDoc 3's: [data-item-kind="httpItem"][data-section-id] per operation, whose id ends in
 // its lowercased operationId when it has one and in /paths/{JSON-pointer path}/{method} when it
-// doesn't, and [data-testid="page-actions"] inside it. Measured on 3.0.1; TRY-IT.md has the
-// details.
+// doesn't, and [data-testid="page-actions"] inside it, or the empty slot beside the title when
+// the page hides those actions. Measured on 3.0.1, the slot on 3.4.2; TRY-IT.md has the details.
 //
 // Auth schemes and request bodies are handled through two small registries (auth, bodies), which
 // is how other schemes and media types get added without touching anything else.
@@ -2560,8 +2560,9 @@
     var sections = document.querySelectorAll('[data-item-kind="httpItem"][data-section-id]');
     for (var i = 0; i < sections.length; i++) {
       var section = sections[i];
-      var actions = section.querySelector('[data-testid="page-actions"]');
-      if (!actions || actions.querySelector('.hlibz-tryit-open')) {
+      var host = section.querySelector('[data-testid="page-actions"]') || titleSlot(section);
+      var opener = section.querySelector('.hlibz-tryit-open');
+      if (!host || (opener && host.contains(opener))) {
         continue;
       }
       var target = targetOf(section.getAttribute('data-section-id'));
@@ -2570,8 +2571,16 @@
           || (config.safeOnly && SAFE_METHODS.indexOf(entry.method) < 0)) {
         continue;
       }
-      actions.insertBefore(makeOpener(entry), actions.firstChild);
+      // An opener already in the slot moves, should ReDoc render its actions after all.
+      host.insertBefore(opener || makeOpener(entry), host.firstChild);
     }
+  }
+
+  // Where ReDoc's page actions would be. Since 3.3.0 the `navigation.actions` option can hide
+  // them, which leaves the wrapper beside the title empty.
+  function titleSlot(section) {
+    var heading = section.querySelector('h1, h2, h3, h4');
+    return heading && heading.parentElement.nextElementSibling;
   }
 
   function makeOpener(entry) {

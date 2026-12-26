@@ -3,18 +3,20 @@
 # Hlibz.Redoc.AspNetCore
 
 **ReDoc 3, served by your own app.** No `Redoc.AspNetCore`, no `Swashbuckle` — this package embeds
-the ReDoc 3.2.0 bundle and serves its own page, so it owns the things middleware someone else wrote
+the ReDoc 3.4.2 bundle and serves its own page, so it owns the things middleware someone else wrote
 can't give you:
 
 - **Authorization per document.** `.RequireAuthorization()` on a `ReDocDocument` covers its page,
   the OpenAPI document it renders *and* the link to it. One call, three ends closed.
 - **Several OpenAPI documents, with a picker** — groups, optional search, and placement in a corner
   or in ReDoc's sidebar. ReDoc has nothing like it on any version.
-- **A bundle that caches.** 527 KB brotli, pre-compressed, `max-age=31536000, immutable` and a
+- **A bundle that caches.** 561 KB brotli, pre-compressed, `max-age=31536000, immutable` and a
   strong ETag, served once for the whole site.
 - **A strict CSP with no nonce.** Nothing on the page is inline — not the config, not the picker,
   not the color-mode bootstrap — so `script-src 'self'` holds.
-- **No third-party requests.** System fonts, and ReDoc's telemetry off by default.
+- **One third-party request, and you can block it.** ReDoc loads its "API docs by Redocly" badge from
+  `cdn.redoc.ly`; [a CSP without that host](https://github.com/hlib-zinchenko/Hlibz.Redoc/blob/main/src/Hlibz.Redoc.AspNetCore/README.md#content-security-policy)
+  stops it. System fonts, and ReDoc's telemetry off by default.
 
 [![NuGet](https://img.shields.io/nuget/v/Hlibz.Redoc.AspNetCore.svg)](https://www.nuget.org/packages/Hlibz.Redoc.AspNetCore)
 [![CI](https://github.com/hlib-zinchenko/Hlibz.Redoc/actions/workflows/ci.yml/badge.svg)](https://github.com/hlib-zinchenko/Hlibz.Redoc/actions/workflows/ci.yml)
@@ -512,7 +514,8 @@ own, off by default:
 app.MapReDocDocuments(documents, docs => docs.EnableTryIt());
 ```
 
-Every operation gets a **Try it** button beside ReDoc's Copy button. It opens a panel where you set
+Every operation gets a **Try it** button beside ReDoc's Copy button, or in its place if you hide
+ReDoc's page actions. It opens a panel where you set
 the server, parameters, credentials and a JSON body pre-filled from the schema, send the request,
 and read the status, headers and body that come back. Enum and boolean parameters are drop-downs.
 What you typed, and the last response, are still there when you reopen the same operation, until
@@ -768,9 +771,9 @@ code blocks in one go. If you set both accents, the printed copy uses `PrimaryCo
 
 | | |
 |---|---|
-| ReDoc | 3.2.0, MIT, checked into the repo pre-compressed and embedded in the assembly |
+| ReDoc | 3.4.2, MIT, checked into the repo pre-compressed and embedded in the assembly |
 | Served as | the stored bytes for whichever encoding the request accepts — nothing is compressed per request |
-| Size on the wire | **527 KB** brotli, 660 KB gzip, 2.3 MB for a client that takes neither |
+| Size on the wire | **561 KB** brotli, 698 KB gzip, 2.4 MB for a client that takes neither |
 | Caching | `Cache-Control: public, max-age=31536000, immutable`, `Vary: Accept-Encoding`, a strong ETag per encoding |
 | URL | `{RoutePrefix}/_redoc/redoc.standalone.js?v={hash}`, once for the whole site — switching documents re-downloads nothing, and a package upgrade that changes the bundle changes the URL |
 
@@ -830,14 +833,23 @@ app and should be the one that holds; this is for the case where these pages are
 a policy, not a way to override one.
 
 Set `ContentSecurityPolicy` yourself for anything else;
-`ReDocDocumentsOptions.DefaultContentSecurityPolicy` is the string above, to start from. Two
-allowances in it depend on things outside this package:
+`ReDocDocumentsOptions.DefaultContentSecurityPolicy` is the string above, to start from. Three
+parts of it depend on what your pages load:
 
 - **`connect-src 'self'`** assumes the spec is served from this origin. A spec elsewhere needs that
   origin added, or ReDoc can't fetch it.
 - **`img-src … https://cdn.redoc.ly`** is the "API docs by Redocly" badge, which ReDoc's own bundle
   fetches from there. Drop it and the badge quietly removes itself; the words "API docs by" remain,
-  and no third-party request is made.
+  and no third-party request is made:
+
+  ```csharp
+  docs.ContentSecurityPolicy = ReDocDocumentsOptions.DefaultContentSecurityPolicy
+      .Replace(" https://cdn.redoc.ly", "");
+  ```
+
+- **`script-src 'self'`** is enough for every description format but one: a `.proto` file needs
+  `'unsafe-eval'` added, because ReDoc's Protocol Buffers parser evaluates code it generates.
+  Without it the page says "Failed to load API description".
 
 Two things worth knowing:
 
@@ -879,7 +891,7 @@ Two things worth knowing:
 | `HideDownloadButton` | Hide ReDoc's "Download OpenAPI description" button. |
 | `RequiredPropsFirst` | List required properties before optional ones in schemas. |
 | `EnableTelemetry` | Defaults to `false`, which emits `disableTelemetry: true`. |
-| `AdditionalConfigJson` | Escape hatch for ReDoc options this package doesn't surface, e.g. `"""{"showExtensions": true}"""`. Parsed when you set it, so a malformed value throws at startup instead of blanking the page. |
+| `AdditionalConfigJson` | Escape hatch for ReDoc options this package doesn't surface, e.g. `"""{"showExtensions": true}"""`. `{"navigation": {"actions": {"hide": true}}}` hides the Copy / Open in Claude / Open in ChatGPT actions. Parsed when you set it, so a malformed value throws at startup instead of blanking the page. |
 
 | `ReDocDocument` | |
 |---|---|
@@ -932,7 +944,7 @@ shape, and `UseDarkTheme` has no counterpart — the theme selector, the fonts f
 project's ReDoc 2 palette, for a site that wants to keep looking like itself.
 
 What ReDoc 3 adds, beyond dark mode and CSS-variable theming: a real search index, OpenAPI 3.2,
-AsyncAPI and GraphQL support, and "Copy / Open in ChatGPT / Open in Claude" actions on every page.
+AsyncAPI, GraphQL and gRPC (`.proto`) support, and "Copy / Open in ChatGPT / Open in Claude" actions on every page.
 
 ## License
 

@@ -440,6 +440,16 @@ public sealed class TryItConsoleTests(TryItSite site) : IAsyncLifetime
             .ToHaveTextAsync(site.Address + "/widgets/availability");
     }
 
+    [Fact]
+    public async Task Buttons_WithPageActionsHidden_SitBesideTheTitle()
+    {
+        ILocator dialog = await OpenAtAsync(Anchor("/widgets", "post"), "no-actions");
+
+        await Expect(page.Locator("[data-testid='page-actions']")).ToHaveCountAsync(0);
+        await Expect(OpenerFor("/widgets", "post")).ToHaveCountAsync(1);
+        await Expect(dialog).ToContainTextAsync("/widgets");
+    }
+
     /// <summary>Opens the console on an operation without an operationId.</summary>
     private Task<ILocator> OpenAsync(string path, string method) =>
         OpenAtAsync(Anchor(path, method));
@@ -450,9 +460,9 @@ public sealed class TryItConsoleTests(TryItSite site) : IAsyncLifetime
     /// starts with the slug of the operation's tag, which is read off the sidebar rather than
     /// assumed.
     /// </summary>
-    private async Task<ILocator> OpenAtAsync(string anchor)
+    private async Task<ILocator> OpenAtAsync(string anchor, string prefix = "api-docs")
     {
-        await page.GotoAsync(site.Address + "/api-docs/widgets/");
+        await page.GotoAsync($"{site.Address}/{prefix}/widgets/");
         string tag = (await page.Locator("a[href^='#/']:not([href='#/'])").First
             .GetAttributeAsync("href"))!;
 

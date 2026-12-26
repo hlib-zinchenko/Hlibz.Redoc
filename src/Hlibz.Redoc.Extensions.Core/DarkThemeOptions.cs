@@ -58,7 +58,7 @@ public sealed class DarkThemeOptions
     /// <summary>
     /// Whether the page keeps ReDoc's stock <c>&lt;link&gt;</c> to <c>fonts.googleapis.com</c>,
     /// which pulls Montserrat and Roboto at runtime. Defaults to <see langword="true"/>, matching
-    /// ReDoc. Set to <see langword="false"/> to serve the page without any third-party request —
+    /// ReDoc. Set to <see langword="false"/> to serve the page without any request to Google —
     /// for a <c>style-src</c>/<c>font-src</c> CSP that doesn't allow Google's hosts, for an
     /// offline or air-gapped deployment, or to keep viewers' IP addresses away from Google.
     /// </summary>
@@ -123,13 +123,18 @@ public sealed class DarkThemeOptions
     /// <summary>
     /// Renders the documentation in the viewer's own OS fonts and stops the page from requesting
     /// Montserrat and Roboto from <c>fonts.googleapis.com</c>: it sets the three font families to
-    /// system stacks and clears <see cref="LoadGoogleFonts"/>. The page then makes no third-party
-    /// request at all, which is what a strict CSP, an air-gapped deployment and EU privacy rules
-    /// each want.
+    /// system stacks and clears <see cref="LoadGoogleFonts"/>. The page then makes no request to
+    /// Google, which is what a strict CSP, an air-gapped deployment and EU privacy rules each want.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Assign any of the font properties after this call to keep the rest of the behavior while
     /// naming your own (self-hosted) stack.
+    /// </para>
+    /// <para>
+    /// One third-party request is left: ReDoc loads its "API docs by Redocly" badge from
+    /// <c>cdn.redoc.ly</c>. A CSP whose <c>img-src</c> leaves that host out blocks it.
+    /// </para>
     /// </remarks>
     /// <returns>The same <see cref="DarkThemeOptions"/> instance, for chaining.</returns>
     public DarkThemeOptions UseSystemFonts()
