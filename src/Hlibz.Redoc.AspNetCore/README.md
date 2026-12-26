@@ -14,7 +14,9 @@ can't give you:
   strong ETag, served once for the whole site.
 - **A strict CSP with no nonce.** Nothing on the page is inline — not the config, not the picker,
   not the color-mode bootstrap — so `script-src 'self'` holds.
-- **No third-party requests.** System fonts, and ReDoc's telemetry off by default.
+- **One third-party request, and you can block it.** ReDoc loads its "API docs by Redocly" badge from
+  `cdn.redoc.ly`; [a CSP without that host](https://github.com/hlib-zinchenko/Hlibz.Redoc/blob/main/src/Hlibz.Redoc.AspNetCore/README.md#content-security-policy)
+  stops it. System fonts, and ReDoc's telemetry off by default.
 
 [![NuGet](https://img.shields.io/nuget/v/Hlibz.Redoc.AspNetCore.svg)](https://www.nuget.org/packages/Hlibz.Redoc.AspNetCore)
 [![CI](https://github.com/hlib-zinchenko/Hlibz.Redoc/actions/workflows/ci.yml/badge.svg)](https://github.com/hlib-zinchenko/Hlibz.Redoc/actions/workflows/ci.yml)
@@ -838,7 +840,13 @@ parts of it depend on what your pages load:
   origin added, or ReDoc can't fetch it.
 - **`img-src … https://cdn.redoc.ly`** is the "API docs by Redocly" badge, which ReDoc's own bundle
   fetches from there. Drop it and the badge quietly removes itself; the words "API docs by" remain,
-  and no third-party request is made.
+  and no third-party request is made:
+
+  ```csharp
+  docs.ContentSecurityPolicy = ReDocDocumentsOptions.DefaultContentSecurityPolicy
+      .Replace(" https://cdn.redoc.ly", "");
+  ```
+
 - **`script-src 'self'`** is enough for every description format but one: a `.proto` file needs
   `'unsafe-eval'` added, because ReDoc's Protocol Buffers parser evaluates code it generates.
   Without it the page says "Failed to load API description".
