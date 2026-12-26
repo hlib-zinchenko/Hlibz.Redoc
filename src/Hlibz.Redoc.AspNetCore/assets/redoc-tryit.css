@@ -24,6 +24,8 @@
   cursor: pointer;
   font-weight: 600;
 }
+/* On its own when ReDoc's page actions are hidden, so there is no neighbour to stand off from. */
+.hlibz-tryit-open:only-child { margin-right: 0; }
 .hlibz-tryit-open:hover { filter: brightness(1.08); }
 .hlibz-tryit-open:focus-visible,
 .hlibz-tryit button:focus-visible,

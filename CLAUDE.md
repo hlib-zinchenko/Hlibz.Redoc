@@ -196,7 +196,11 @@ takes one project at a time.
     page. The variables themselves are still on `:root`, which is why the presets work unchanged.
   - The try-it button is sized to ReDoc's page-actions split button, which 3.1.0 made a `small`
     button (24px, `--border-radius-md`) where 3.0.1's was 34px. A bundle upgrade wants that
-    neighbour measured again.
+    neighbour measured again (3.4.2: unchanged).
+  - A `.proto` description (ReDoc 3.4.1 on) can't render under `DefaultContentSecurityPolicy`: its
+    parser evaluates generated code and needs `'unsafe-eval'` (measured on 3.4.2). The README says
+    so; don't add it to the default. ReDoc's search trips the same directive when it is opened and
+    falls back on its own, so that one console violation is expected.
   - `ReDocSite` (internal) is everything worked out at startup: one `ReDocSitePage` per document
     holding its finished markup and files. Nothing is built per request, because nothing varies
     per request.
@@ -276,7 +280,9 @@ takes one project at a time.
       `[data-item-kind="httpItem"][data-section-id]` per operation, whose id ends in the
       operation's **lowercased `operationId`** when it has one, and only otherwise in
       `/paths/{JSON pointer}/{method}` — the last `/paths/`, since the pointer escapes every `/` —
-      and a `[data-testid="page-actions"]` inside it, where the button is prepended. The samples
+      and a `[data-testid="page-actions"]` inside it, where the button is prepended. Since 3.3.0
+      the `navigation.actions` option can remove that element; the button then goes in the empty
+      wrapper ReDoc leaves beside the title (`titleSlot`). The samples
       name no operations, so the path form was all anyone saw until a consumer's app, which names
       every one, rendered no buttons; the sample's `SearchWidgets` is named for that. ReDoc renders
       sections only near the viewport, so a `MutationObserver` keeps mounting. Batch that on a
